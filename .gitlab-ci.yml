@@ -78,7 +78,7 @@ deploy:
         backend:
           image: besobg/colab-backend:latest
           ports:
-            - "5000:8080"
+            - "5000:7231"
           networks:
             - app-network
           restart: unless-stopped
