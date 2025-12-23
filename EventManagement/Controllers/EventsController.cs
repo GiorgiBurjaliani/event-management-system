@@ -194,4 +194,20 @@ public class EventsController : ControllerBase
         await _db.SaveChangesAsync();
         return NoContent();
     }
+
+
+    [Authorize]
+    [HttpGet]
+    [Route("RegisteredEvents")]
+    public async Task<IActionResult> GetRegisteredEvents()
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdStr, out var userId))
+            return Unauthorized(new { message = "Invalid token" });
+
+        var query = _db.Events.Include(e => e.Registrations).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
+        var registeredEvents = query.Where(e => e.Registrations.Select(r => r.UserId).Any(i => i == userId)).ToList();
+        var registeredEventsDtos = registeredEvents.Select(e => e.ToEventDto());
+        return Ok(registeredEventsDtos);
+    }
 }
