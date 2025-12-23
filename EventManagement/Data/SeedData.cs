@@ -34,13 +34,13 @@ public static class SeedData
             UpsertDemoEvents(context, users, eventTypes);
             context.SaveChanges();
 
-           // var events = context.Events.ToDictionary(e => e.Title);
+            var events = context.Events.ToDictionary(e => e.Title);
 
-            //UpsertEventTags(context, events, tags);
-            //context.SaveChanges();
+            UpsertEventTags(context, events, tags);
+            context.SaveChanges();
 
-            //UpsertDemoRegistrations(context, events, users, statuses);
-            //context.SaveChanges();
+            UpsertDemoRegistrations(context, events, users, statuses);
+            context.SaveChanges();
 
             tx.Commit();
         });

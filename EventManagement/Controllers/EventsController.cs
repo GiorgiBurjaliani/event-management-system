@@ -179,4 +179,19 @@ public class EventsController : ControllerBase
         var eventDtos = result.Select(e => e.ToEventDto());
         return Ok(eventDtos);
     }
+
+    [Authorize(Roles = "Organizer,Admin")]
+    [HttpDelete]
+    [Route("{id}")]
+    public async Task<IActionResult> DeleteById([FromRoute] int id)
+    {
+        var e = await _db.Events.FirstOrDefaultAsync(ev => ev.Id == id);
+        if(e == null)
+        {
+            return NotFound();
+        }
+        _db.Events.Remove(e);
+        await _db.SaveChangesAsync();
+        return NoContent();
+    }
 }
