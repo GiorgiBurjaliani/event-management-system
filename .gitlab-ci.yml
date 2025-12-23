@@ -54,8 +54,7 @@ docker_backend:
     - git checkout origin/dev -- EventManagement/
     - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
   script:
-    # Build using Dockerfile with EventManagement as context
-    - cd EventManagement
+    # Build using Dockerfile with EventManagement as context    
     - docker build -f EventManagement/Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
   only:
