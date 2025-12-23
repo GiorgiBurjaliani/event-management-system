@@ -1,5 +1,5 @@
 variables:
-  DOCKER_BACKEND_IMAGE: "besobg/colab-backend" 
+  DOCKER_BACKEND_IMAGE: "besobg/colab-backend"  
   DOTNET_VERSION: "8.0"
 
 stages:
@@ -19,6 +19,10 @@ build:
   tags:
     - linux_runner_pool
   image: mcr.microsoft.com/dotnet/sdk:8.0
+  before_script:
+    # Fetch and checkout files from dev branch
+    - git fetch origin dev
+    - git checkout origin/dev -- .
   script:
     - dotnet restore **/*.csproj
     - dotnet build **/*.csproj --configuration Release --no-restore
@@ -32,7 +36,7 @@ build:
 test:
   stage: test
   tags:
-    - linux
+    - linux_runner_pool
   image: mcr.microsoft.com/dotnet/sdk:8.0
   dependencies:
     - build
@@ -44,12 +48,16 @@ test:
 docker_backend:
   stage: docker
   tags:
-    - linux
+    - linux_runner_pool
   image: docker:latest
   services:
     - docker:dind
   dependencies: []
   before_script:
+    # Fetch files from dev branch
+    - apk add --no-cache git
+    - git fetch origin dev
+    - git checkout origin/dev -- backend/
     - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
   script:
     - cd backend
@@ -62,7 +70,7 @@ docker_backend:
 deploy:
   stage: deploy
   tags:
-    - linux
+    - linux_runner_pool
   image: docker:latest
   services:
     - docker:dind
@@ -82,15 +90,22 @@ deploy:
             - "5000:8080"
           networks:
             - app-network
-          restart: unless-stopped       
+          restart: unless-stopped
+
+        frontend:
+          image: ${DOCKER_FRONTEND_IMAGE}:latest
+          ports:
+            - "80:80"
+          networks:
+            - app-network
+          restart: unless-stopped
 
       networks:
         app-network:
           driver: bridge
       EOF
     # Pull latest images
-    - docker pull $DOCKER_BACKEND_IMAGE:latest
-    
+    - docker pull $DOCKER_BACKEND_IMAGE:latest    
     # Stop existing containers
     - docker-compose down || true
     # Start containers
