@@ -1,0 +1,20 @@
+# build outputs
+bin/
+obj/
+
+# user / IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# logs
+*.log
+
+# secrets
+appsettings.Development.json
+appsettings.*.local.json
+
+# EF local db / others
+*.mdf
+*.ldf
