@@ -1,5 +1,5 @@
 variables:
-  DOCKER_BACKEND_IMAGE: "besobg/colab-backend"  
+  DOCKER_BACKEND_IMAGE: "besobg/colab-backend"
   DOTNET_VERSION: "8.0"
 
 stages:
@@ -18,7 +18,6 @@ build:
   stage: build
   tags:
     - linux_runner_pool
-  image: mcr.microsoft.com/dotnet/sdk:8.0
   before_script:
     # Fetch and checkout files from dev branch
     - git fetch origin dev
@@ -37,30 +36,26 @@ test:
   stage: test
   tags:
     - linux_runner_pool
-  image: mcr.microsoft.com/dotnet/sdk:8.0
   dependencies:
     - build
   script:
     - dotnet test **/*Tests.csproj --configuration Release --no-build
   allow_failure: true
 
-# Docker build and push backend
+# Docker build and push backend using Dockerfile
 docker_backend:
   stage: docker
   tags:
     - linux_runner_pool
-  image: docker:latest
-  services:
-    - docker:dind
   dependencies: []
   before_script:
     # Fetch files from dev branch
-    - apk add --no-cache git
     - git fetch origin dev
-    - git checkout origin/dev -- backend/
+    - git checkout origin/dev -- EventManagement/
     - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
   script:
-    - cd backend
+    # Build using Dockerfile with EventManagement as context
+    - cd EventManagement
     - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
   only:
@@ -71,13 +66,9 @@ deploy:
   stage: deploy
   tags:
     - linux_runner_pool
-  image: docker:latest
-  services:
-    - docker:dind
   dependencies: []
   before_script:
     - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
-    - apk add --no-cache docker-compose
   script:
     # Create docker-compose.yml
     - |
@@ -85,17 +76,9 @@ deploy:
       version: '3.8'
       services:
         backend:
-          image: ${DOCKER_BACKEND_IMAGE}:latest
+          image: besobg/colab-backend:latest
           ports:
             - "5000:8080"
-          networks:
-            - app-network
-          restart: unless-stopped
-
-        frontend:
-          image: ${DOCKER_FRONTEND_IMAGE}:latest
-          ports:
-            - "80:80"
           networks:
             - app-network
           restart: unless-stopped
@@ -104,8 +87,8 @@ deploy:
         app-network:
           driver: bridge
       EOF
-    # Pull latest images
-    - docker pull $DOCKER_BACKEND_IMAGE:latest    
+    # Pull latest image
+    - docker pull $DOCKER_BACKEND_IMAGE:latest
     # Stop existing containers
     - docker-compose down || true
     # Start containers
