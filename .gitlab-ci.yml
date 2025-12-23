@@ -56,7 +56,7 @@ docker_backend:
   script:
     # Build using Dockerfile with EventManagement as context
     - cd EventManagement
-    - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
+    - docker build -f EventManagement/Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
   only:
     - main
