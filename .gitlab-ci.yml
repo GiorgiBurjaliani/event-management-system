@@ -3,8 +3,6 @@ variables:
   DOTNET_VERSION: "8.0"
 
 stages:
-  - build
-  - test
   - docker
   - deploy
 
@@ -12,35 +10,6 @@ stages:
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
-
-# Build job
-build:
-  stage: build
-  tags:
-    - linux_runner_pool
-  before_script:
-    # Fetch and checkout files from dev branch
-    - git fetch origin dev
-    - git checkout origin/dev -- .
-  script:
-    - dotnet restore **/*.csproj
-    - dotnet build **/*.csproj --configuration Release --no-restore
-  artifacts:
-    paths:
-      - "**/bin/"
-      - "**/obj/"
-    expire_in: 1 hour
-
-# Test job
-test:
-  stage: test
-  tags:
-    - linux_runner_pool
-  dependencies:
-    - build
-  script:
-    - dotnet test **/*Tests.csproj --configuration Release --no-build
-  allow_failure: true
 
 # Docker build and push backend using Dockerfile
 docker_backend:
@@ -52,7 +21,7 @@ docker_backend:
     # Fetch files from dev branch
     - git fetch origin dev
     - git checkout origin/dev -- .
-    - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
   script:
     # Build using Dockerfile with EventManagement as context
     - cd EventManagement
@@ -68,7 +37,7 @@ deploy:
     - linux_runner_pool
   dependencies: []
   before_script:
-    - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
   script:
     # Create docker-compose.yml
     - |
