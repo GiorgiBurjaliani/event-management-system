@@ -215,7 +215,7 @@ public class EventsController : ControllerBase
     [HttpPost]
     [Route("/Register/{eventId}")]
     [Authorize]
-    public async Task<IActionResult> RegisterParicipant([FromRoute] int eventId)
+    public async Task<IActionResult> RegisterParticipant([FromRoute] int eventId)
     {
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdStr, out var userId))
