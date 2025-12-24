@@ -130,6 +130,7 @@ public static class SeedData
                 RoleId = roleId,
                 PasswordHash = passwordHash,
                 IsActive = true,
+                Department = "General",
                 CreatedAt = DateTime.UtcNow
             });
             return;

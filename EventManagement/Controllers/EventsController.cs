@@ -1,5 +1,6 @@
 ﻿using EventManagement.Data;
 using EventManagement.DTOs.Events;
+using EventManagement.DTOs.Participants;
 using EventManagement.Mappers;
 using EventManagement.Models;
 using EventManagement.QueryObjects;
@@ -95,7 +96,7 @@ public class EventsController : ControllerBase
 
         if (request.Speakers?.Any() == true)
         {
-            foreach(var speakerDto in request.Speakers)
+            foreach (var speakerDto in request.Speakers)
             {
                 _db.Speakers.Add(new Speaker { Name = speakerDto.Name, Role = speakerDto.Role, EventId = ev.Id });
             }
@@ -186,7 +187,7 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> DeleteById([FromRoute] int id)
     {
         var e = await _db.Events.FirstOrDefaultAsync(ev => ev.Id == id);
-        if(e == null)
+        if (e == null)
         {
             return NotFound();
         }
@@ -209,5 +210,31 @@ public class EventsController : ControllerBase
         var registeredEvents = query.Where(e => e.Registrations.Select(r => r.UserId).Any(i => i == userId)).ToList();
         var registeredEventsDtos = registeredEvents.Select(e => e.ToEventDto());
         return Ok(registeredEventsDtos);
+    }
+
+    [HttpPost]
+    [Route("/Register/{eventId}")]
+    [Authorize]
+    public async Task<IActionResult> ConfirmParicipant([FromRoute] int eventId)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdStr, out var userId))
+            return Unauthorized(new { message = "Invalid token" });
+
+        var query = _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Registrations).ThenInclude(r => r.User).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
+        var e = await query.FirstOrDefaultAsync(e => e.Id == eventId);
+        if (!e.Registrations.Any(r => r.UserId == userId))
+        {
+            _db.Registrations.Add(new Registration
+            {
+                EventId = eventId,
+                UserId = userId,
+                StatusId = e.AutoApproveRegistrations ? 1 : 2,
+                RegisteredAt = DateTime.Now
+            });
+            await _db.SaveChangesAsync();
+            return Ok("Registered succesfully");
+        }
+        return BadRequest("Already Registered");
     }
 }
