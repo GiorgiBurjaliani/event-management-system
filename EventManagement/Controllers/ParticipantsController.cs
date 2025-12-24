@@ -36,7 +36,7 @@ namespace EventManagement.Controllers
 
         [HttpPost]
         [Route("/Approve/{eventId}")]
-        [Authorize]
+        [Authorize(Roles = "Organizer,Admin")]
         public async Task<IActionResult> ApproveParticipant([FromRoute] int eventId, [FromBody] ConfirmParicipantDto confirmDto)
         {
             var query = _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Registrations).ThenInclude(r => r.User).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
@@ -54,6 +54,28 @@ namespace EventManagement.Controllers
             registration.StatusId = 1;
             await _db.SaveChangesAsync();
             return Ok("User approved");
+        }
+
+        [HttpPost]
+        [Route("/Cancel/{eventId}")]
+        [Authorize(Roles = "Organizer,Admin")]
+        public async Task<IActionResult> CancelParticipant([FromRoute] int eventId, [FromBody] CancelParicipantDto cancelDto)
+        {
+            var query = _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Registrations).ThenInclude(r => r.User).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
+            var e = await query.FirstOrDefaultAsync(e => e.Id == eventId);
+
+            if (!e.Registrations.Any(r => r.UserId == cancelDto.UserId))
+            {
+                return BadRequest("User is not registered");
+            }
+            if (e.Registrations.Any(r => r.UserId == cancelDto.UserId && r.StatusId == 3))
+            {
+                return BadRequest("User is already canceled");
+            }
+            var registration = await _db.Registrations.FirstOrDefaultAsync(r => r.UserId == cancelDto.UserId && r.EventId == eventId);
+            registration.StatusId = 3;
+            await _db.SaveChangesAsync();
+            return Ok("User Canceled");
         }
     }
 }
