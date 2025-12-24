@@ -13,7 +13,7 @@ public class User
 
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public string Department { get; set; }
+    public string Department { get; set; } = "General";
 
     public ICollection<Event> CreatedEvents { get; set; } = new List<Event>();
     public ICollection<Registration> Registrations { get; set; } = new List<Registration>();
