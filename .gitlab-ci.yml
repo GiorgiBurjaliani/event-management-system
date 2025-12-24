@@ -18,10 +18,10 @@ build:
   stage: build
   tags:
     - linux_runner_pool
-  before_script:
+ # before_script:
     # Checkout dev branch completely
-    - git checkout dev
-    - git pull origin dev
+   # - git checkout dev
+   # - git pull origin dev
   script:
     - dotnet restore **/*.csproj
     - dotnet build **/*.csproj --configuration Release --no-restore
@@ -40,8 +40,8 @@ docker_backend:
   dependencies: []
   before_script:
     # Checkout dev branch completely
-    - git checkout dev
-    - git pull origin dev
+   # - git checkout dev
+   # - git pull origin dev
     - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
   script:
     # Build using DockerFile (note: capital F) with EventManagement as context
