@@ -8,6 +8,7 @@ public class ApplicationDbContext : DbContext
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 
     public DbSet<Event> Events => Set<Event>();
+    public DbSet<Notification> Notifications { get; set; }//ADD Task b9
     public DbSet<Registration> Registrations => Set<Registration>();
     public DbSet<User> Users => Set<User>();
     public DbSet<EventType> EventTypes => Set<EventType>();

@@ -102,6 +102,8 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 // builder.Services.AddScoped<IEventService, EventService>();
 // builder.Services.AddScoped<IRegistrationService, RegistrationService>();
 
+builder.Services.AddScoped<INotificationService, NotificationService>(); //Task B9
+
 var app = builder.Build();
 
 
