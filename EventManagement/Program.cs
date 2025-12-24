@@ -82,17 +82,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// CORS
-builder.Services.AddCors(opt =>
+// Configure CORS
+builder.Services.AddCors(options =>
 {
-    opt.AddPolicy("FrontCors", policy =>
-    {
-        var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
-        policy.WithOrigins(origins)
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-    });
+    options.AddPolicy("AllowAngularApp",
+        policy =>
+        {
+            policy
+                  .AllowAnyOrigin()
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
 });
 
 // Services
@@ -112,7 +112,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseCors("FrontCors");
+app.UseCors("AllowAngularApp");
 
 // global error handler BEFORE auth is fine; it will format errors consistently
 app.UseMiddleware<ErrorHandlingMiddleware>();
