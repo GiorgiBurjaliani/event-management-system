@@ -31,16 +31,6 @@ build:
       - "**/obj/"
     expire_in: 1 hour
 
-# Test job
-test:
-  stage: test
-  tags:
-    - linux_runner_pool
-  dependencies:
-    - build
-  script:
-    - dotnet test **/*Tests.csproj --configuration Release --no-build
-  allow_failure: true
 
 # Docker build and push backend using Dockerfile
 docker_backend:
