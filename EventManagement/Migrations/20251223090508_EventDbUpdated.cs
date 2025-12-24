@@ -60,7 +60,7 @@ namespace EventManagement.Migrations
                 name: "LocationType",
                 table: "Events",
                 type: "nvarchar(max)",
-                nullable: True,
+                nullable: true,
                 defaultValue: "");
 
             migrationBuilder.AddColumn<int>(
