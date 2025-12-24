@@ -43,7 +43,7 @@ public class AuthController : ControllerBase
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password, workFactor: 12),
             IsActive = true,
             CreatedAt = DateTime.UtcNow,
-            Department = request.Department
+            Department = request.Department?.Trim() ?? "General" //request.Department
         };
 
         _db.Users.Add(user);
