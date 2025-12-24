@@ -48,9 +48,9 @@ docker_backend:
     - cd EventManagement
     - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
-  only:
-    - main
-    - dev
+ # only:
+  #  - main
+   # - dev
 
 # Deploy with docker-compose
 deploy:
@@ -88,8 +88,8 @@ deploy:
     - docker-compose up -d
     # Show running containers
     - docker ps
-  only:
-    - main
-    - dev
+  #only:
+   # - main
+  #  - dev
   environment:
     name: stage
