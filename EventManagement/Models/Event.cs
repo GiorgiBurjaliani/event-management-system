@@ -14,7 +14,7 @@
         public DateTime EndDateTime { get; set; }
         public DateTime? RegistrationDeadline { get; set; }
 
-        public string LocationType { get; set; } = null!;
+        public string? LocationType { get; set; } 
         public string Location { get; set; } = null!;
         public string? VenueName { get; set; }
         public string? StreetAddress { get; set; }
