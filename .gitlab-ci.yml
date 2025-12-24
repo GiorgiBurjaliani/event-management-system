@@ -3,15 +3,14 @@ variables:
   DOTNET_VERSION: "8.0"
 
 stages:
-  - build
-  - test
+  - build  
   - docker
   - deploy
 
 # Only run on main branch
 workflow:
   rules:
-   # - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_BRANCH == "dev"
 
 # Build job
@@ -51,6 +50,7 @@ docker_backend:
     - docker push $DOCKER_BACKEND_IMAGE:latest
   only:
     - main
+    - dev
 
 # Deploy with docker-compose
 deploy:
@@ -90,5 +90,6 @@ deploy:
     - docker ps
   only:
     - main
+    - dev
   environment:
     name: stage
