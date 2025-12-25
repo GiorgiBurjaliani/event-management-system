@@ -40,9 +40,7 @@ docker_backend:
     - linux_runner_pool
   dependencies: []
   before_script:
-    # Checkout dev branch completely
-    - git checkout dev
-    - git pull origin dev
+    # Checkout dev branch completely  
     - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
   script:
     # Build using DockerFile (note: capital F) with EventManagement as context
