@@ -12,7 +12,7 @@ stages:
 # Only run on main branch
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == "main" 
+    - if: $CI_COMMIT_BRANCH == "dev" 
 
 # Build job
 build:
