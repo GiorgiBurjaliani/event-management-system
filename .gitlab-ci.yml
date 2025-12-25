@@ -1,0 +1,143 @@
+variables:
+  DOCKER_BACKEND_IMAGE: "besobg/colab-backend"
+  DOTNET_VERSION: "8.0"
+
+stages:
+  - build  
+  - docker
+  - deploy_staging
+  - deploy_production
+
+
+# Only run on main branch
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" 
+
+# Build job
+build:
+  stage: build
+  tags:
+    - linux_runner_pool
+  before_script:
+    # Checkout dev branch completely
+    - git checkout dev
+    - git pull origin dev
+  script:
+    - dotnet restore **/*.csproj
+    - dotnet build **/*.csproj --configuration Release --no-restore
+  artifacts:
+    paths:
+      - "**/bin/"
+      - "**/obj/"
+    expire_in: 1 hour
+
+
+# Docker build and push backend using Dockerfile
+docker_backend:
+  stage: docker
+  tags:
+    - linux_runner_pool
+  dependencies: []
+  before_script:
+    # Checkout dev branch completely
+    - git checkout dev
+    - git pull origin dev
+    - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+  script:
+    # Build using DockerFile (note: capital F) with EventManagement as context
+    - cd EventManagement
+    - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
+    - docker push $DOCKER_BACKEND_IMAGE:latest
+  only:
+    - dev  
+
+# Deploy with docker-compose
+deploy_staging:
+  stage: deploy_staging
+  tags:
+    - linux_runner_pool
+  dependencies: []
+  before_script:
+    - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+  script:
+    # Create docker-compose.yml
+    - |
+      cat > docker-compose.yml << 'EOF'
+      version: '3.8'
+      services:
+        backend:
+          image: besobg/colab-backend:latest
+          ports:
+            - "5000:5000"
+          environment:
+            - ASPNETCORE_URLS=http://+:5000
+            - ASPNETCORE_ENVIRONMENT=Stage
+            - ConnectionStrings__DefaultConnection=${CONNECTION_STRING_STAGE}    
+          networks:
+            - app-network
+          restart: unless-stopped
+
+      networks:
+        app-network:
+          driver: bridge
+      EOF
+    # Pull latest image
+    - docker pull $DOCKER_BACKEND_IMAGE:latest
+    # Stop existing containers
+    - docker-compose down || true
+    # Start containers
+    - docker-compose up -d
+    # Show running containers
+    - docker ps
+  only:
+    - dev
+ 
+deploy_production:
+  stage: deploy_production
+  tags:
+    - linux_runner_pool
+  before_script:
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - ssh-keyscan -H $PRODUCTION_SERVER_IP >> ~/.ssh/known_hosts
+
+  script:
+    - |
+      ssh $PRODUCTION_SERVER_USER@$PRODUCTION_SERVER_IP bash << ENDSSH
+        # Login to DockerHub
+        echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+        
+        # Pull latest image
+        docker pull $DOCKER_BACKEND_IMAGE:latest
+        
+        # Stop old container if exists
+        docker stop colab-backend || true
+        docker rm colab-backend || true
+        
+        # Run new container
+        docker run -d \
+          --name colab-backend \
+          --restart unless-stopped \
+          -p 5000:5000 \
+          -e ASPNETCORE_URLS=http://+:5000 \
+          -e ASPNETCORE_ENVIRONMENT=Production \
+          -e ConnectionStrings__DefaultConnection="$CONNECTION_STRING_PRODUCTION" \
+          $DOCKER_BACKEND_IMAGE:latest
+        
+        # Show running containers
+        docker ps
+        
+        # Show logs
+        docker logs --tail=50 colab-backend
+        
+        # Cleanup old images
+        docker image prune -af
+      ENDSSH
+  only:
+    - main
+  environment:
+    name: production
+  when: manual
