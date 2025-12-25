@@ -12,17 +12,14 @@ stages:
 # Only run on main branch
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == "dev" 
+    - if: $CI_COMMIT_BRANCH == "main" 
 
 # Build job
 build:
   stage: build
   tags:
     - linux_runner_pool
-  before_script:
-    # Checkout dev branch completely
-    - git checkout dev
-    - git pull origin dev
+
   script:
     - dotnet restore **/*.csproj
     - dotnet build **/*.csproj --configuration Release --no-restore
@@ -40,9 +37,7 @@ docker_backend:
     - linux_runner_pool
   dependencies: []
   before_script:
-    # Checkout dev branch completely
-    - git checkout dev
-    - git pull origin dev
+    
     - echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
   script:
     # Build using DockerFile (note: capital F) with EventManagement as context
@@ -50,7 +45,7 @@ docker_backend:
     - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
   only:
-    - dev  
+    - main  
 
 # Deploy with docker-compose
 deploy_staging:
@@ -91,7 +86,7 @@ deploy_staging:
     # Show running containers
     - docker ps
   only:
-    - dev
+    - main
  
 deploy_production:
   stage: deploy_production
