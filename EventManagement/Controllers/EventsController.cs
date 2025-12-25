@@ -196,6 +196,16 @@ public class EventsController : ControllerBase
     [Route("{id}")]
     public async Task<IActionResult> DeleteById([FromRoute] int id)
     {
+        var r =  _db.Registrations.Where(r => r.EventId  == id).ToList();
+        _db.Registrations.RemoveRange(r);
+
+        var t = _db.EventTags.Where(t => t.EventId == id).ToList();
+        foreach(var et in t)
+        {
+            _db.Remove(et);
+        }
+
+
         var e = await _db.Events.FirstOrDefaultAsync(ev => ev.Id == id);
         if (e == null)
         {
