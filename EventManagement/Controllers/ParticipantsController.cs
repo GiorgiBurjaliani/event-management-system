@@ -43,8 +43,12 @@ namespace EventManagement.Controllers
             var confirmedId = _db.RegistrationStatuses.FirstOrDefault(r => r.Name == "Confirmed").Id;
             var query = _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Registrations).ThenInclude(r => r.User).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
             var e = await query.FirstOrDefaultAsync(e => e.Id == eventId);
+            if (e.Capacity <= e.Registrations.Count(r => r.Status.Name == "Confirmed"))
+            {
+                return BadRequest("All seats are taken");
+            }
 
-            if(!e.Registrations.Any(r => r.UserId == confirmDto.UserId))
+            if (!e.Registrations.Any(r => r.UserId == confirmDto.UserId))
             {
                 return BadRequest("User is not registered");
             }
