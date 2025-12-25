@@ -45,6 +45,7 @@ namespace EventManagement.Mappers
                 EventUpdates = e.EventUpdates,
                 RegisteredCount = e.Registrations.Count(r => r.Status.Name == "Confirmed"),
                 Registered = e.Registrations.Any(r => r.EventId == e.Id && r.UserId == userId),
+                Confirmed = e.Registrations.Any(r => r.Status.Name == "Confirmed" && r.EventId == e.Id && r.UserId == userId),
                 ImageUrl = e.ImageUrl,
                 IsActive = e.IsActive,
 

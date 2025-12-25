@@ -42,6 +42,7 @@ public class EventDto
     public bool WaitlistUpdates { get; set; }
     public bool EventUpdates { get; set; }
     public bool Registered { get; set; }
+    public bool Confirmed { get; set; }
     public int RegisteredCount { get; set; }
 
     public string? ImageUrl { get; set; }
