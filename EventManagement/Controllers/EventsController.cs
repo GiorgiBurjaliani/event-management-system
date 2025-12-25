@@ -218,6 +218,12 @@ public class EventsController : ControllerBase
             _db.Remove(n);
         }
 
+        var ss = _db.Speakers.Where(t => t.EventId == id).ToList();
+        foreach (var s in ss)
+        {
+            _db.Remove(s);
+        }
+
         var e = await _db.Events.FirstOrDefaultAsync(ev => ev.Id == id);
         if (e == null)
         {
