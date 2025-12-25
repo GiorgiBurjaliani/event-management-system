@@ -97,12 +97,13 @@ deploy_production:
   stage: deploy_production
   tags:
     - linux_runner_pool
-  before_script:    
-    - eval $(ssh-agent -s)
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+  before_script:
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - ssh-keyscan -H $PRODUCTION_SERVER_IP >> ~/.ssh/known_hosts
+
   script:
     - |
       ssh $PRODUCTION_SERVER_USER@$PRODUCTION_SERVER_IP bash << ENDSSH
