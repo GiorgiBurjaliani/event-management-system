@@ -159,11 +159,11 @@ public class EventsController : ControllerBase
         {
             if (eventQueryObject.Capacity.Contains("Available"))
             {
-                query = query.Where(e => e.Capacity < e.Registrations.Count);
+                query = query.Where(e => e.Capacity > e.Registrations.Count);
             }
             if (eventQueryObject.Capacity.Contains("Full"))
             {
-                query = query.Where(e => e.Capacity >= e.Registrations.Count);
+                query = query.Where(e => e.Capacity <= e.Registrations.Count);
             }
             if (eventQueryObject.Capacity.Contains("Limited"))
             {
