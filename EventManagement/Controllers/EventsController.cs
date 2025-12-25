@@ -4,6 +4,7 @@ using EventManagement.DTOs.Participants;
 using EventManagement.Mappers;
 using EventManagement.Models;
 using EventManagement.QueryObjects;
+using EventManagement.Services;
 using Mapster;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,8 +19,17 @@ namespace EventManagement.Controllers;
 public class EventsController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
+    private readonly INotificationService _notificationService; //Task B9stvis
+    
+    //public EventsController(ApplicationDbContext db) => _db = db;
 
-    public EventsController(ApplicationDbContext db) => _db = db;
+    public EventsController(
+        ApplicationDbContext db,
+        INotificationService notificationService)
+    {
+        _db = db;
+        _notificationService = notificationService;
+    }
 
     [Authorize(Roles = "Organizer,Admin")]
     [HttpPost]
@@ -215,7 +225,7 @@ public class EventsController : ControllerBase
     [HttpPost]
     [Route("/Register/{eventId}")]
     [Authorize]
-    public async Task<IActionResult> RegisterParicipant([FromRoute] int eventId)
+    public async Task<IActionResult> RegisterParticipant([FromRoute] int eventId)
     {
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdStr, out var userId))
@@ -233,6 +243,9 @@ public class EventsController : ControllerBase
                 RegisteredAt = DateTime.Now
             });
             await _db.SaveChangesAsync();
+
+            await _notificationService.SendRegistrationConfirmationAsync(userId, eventId); //Task B9
+
             return Ok("Registered succesfully");
         }
         return BadRequest("Already Registered");
