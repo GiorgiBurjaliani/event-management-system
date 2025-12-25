@@ -9,12 +9,6 @@ stages:
   - deploy_production
 
 
-# Only run on main branch
-workflow:
-  rules:
-    - if: $CI_COMMIT_BRANCH == "dev" 
-    - if: $CI_COMMIT_BRANCH == "main" 
-
 # Build job
 build:
   stage: build
@@ -45,8 +39,7 @@ docker_backend:
     - cd EventManagement
     - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
-  only:
-    - dev  
+ 
 
 # Deploy with docker-compose
 deploy_staging:
@@ -86,8 +79,7 @@ deploy_staging:
     - docker-compose up -d
     # Show running containers
     - docker ps
-  only:
-    - dev
+
  
 deploy_production:
   stage: deploy_production
