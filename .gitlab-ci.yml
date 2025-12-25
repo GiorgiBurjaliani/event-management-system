@@ -12,6 +12,7 @@ stages:
 # Only run on main branch
 workflow:
   rules:
+    - if: $CI_COMMIT_BRANCH == "dev" 
     - if: $CI_COMMIT_BRANCH == "main" 
 
 # Build job
@@ -45,7 +46,7 @@ docker_backend:
     - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
   only:
-    - main  
+    - dev  
 
 # Deploy with docker-compose
 deploy_staging:
@@ -86,7 +87,7 @@ deploy_staging:
     # Show running containers
     - docker ps
   only:
-    - main
+    - dev
  
 deploy_production:
   stage: deploy_production
