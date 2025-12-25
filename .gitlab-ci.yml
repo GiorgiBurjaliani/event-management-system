@@ -54,7 +54,7 @@ docker_backend:
 
 # Deploy with docker-compose
 deploy_staging:
-  stage: deploy_stageing
+  stage: deploy_staging
   tags:
     - linux_runner_pool
   dependencies: []
