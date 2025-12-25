@@ -159,11 +159,11 @@ public class EventsController : ControllerBase
         {
             if (eventQueryObject.Capacity.Contains("Available"))
             {
-                query = query.Where(e => e.Capacity < e.Registrations.Count);
+                query = query.Where(e => e.Capacity > e.Registrations.Count);
             }
             if (eventQueryObject.Capacity.Contains("Full"))
             {
-                query = query.Where(e => e.Capacity >= e.Registrations.Count);
+                query = query.Where(e => e.Capacity <= e.Registrations.Count);
             }
             if (eventQueryObject.Capacity.Contains("Limited"))
             {
@@ -227,6 +227,8 @@ public class EventsController : ControllerBase
     [Authorize]
     public async Task<IActionResult> RegisterParticipant([FromRoute] int eventId)
     {
+        var confirmedId = _db.RegistrationStatuses.FirstOrDefault(r => r.Name == "Confirmed").Id;
+        var waitId = _db.RegistrationStatuses.FirstOrDefault(r => r.Name == "Waitlisted").Id;
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (!int.TryParse(userIdStr, out var userId))
             return Unauthorized(new { message = "Invalid token" });
@@ -239,7 +241,7 @@ public class EventsController : ControllerBase
             {
                 EventId = eventId,
                 UserId = userId,
-                StatusId = e.AutoApproveRegistrations ? 1 : 2,
+                StatusId = e.AutoApproveRegistrations ? confirmedId : waitId,
                 RegisteredAt = DateTime.Now
             });
             await _db.SaveChangesAsync();
