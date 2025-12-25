@@ -10,8 +10,7 @@ stages:
 # Only run on main branch
 workflow:
   rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-    #- if: $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_BRANCH == "main" 
 
 # Build job
 build:
@@ -48,9 +47,8 @@ docker_backend:
     - cd EventManagement
     - docker build -f Dockerfile -t $DOCKER_BACKEND_IMAGE:latest .
     - docker push $DOCKER_BACKEND_IMAGE:latest
- # only:
-  #  - main
-   # - dev
+  only:
+    - main  
 
 # Deploy with docker-compose
 deploy:
@@ -71,7 +69,9 @@ deploy:
           ports:
             - "5000:5000"
           environment:
-            - ASPNETCORE_URLS=http://+:5000    
+            - ASPNETCORE_URLS=http://+:5000
+            - ASPNETCORE_ENVIRONMENT=Stage
+            - ConnectionStrings__DefaultConnection=${CONNECTION_STRING_STAGE}    
           networks:
             - app-network
           restart: unless-stopped
@@ -88,8 +88,8 @@ deploy:
     - docker-compose up -d
     # Show running containers
     - docker ps
-  #only:
-   # - main
-  #  - dev
+  only:
+    - main
+ 
   environment:
-    name: stage
+    name: Stage
