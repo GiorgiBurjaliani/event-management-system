@@ -212,6 +212,11 @@ public class EventsController : ControllerBase
             _db.Remove(et);
         }
 
+        var ns = _db.Notifications.Where(t => t.EventId == id).ToList();
+        foreach(var n in ns)
+        {
+            _db.Remove(n);
+        }
 
         var e = await _db.Events.FirstOrDefaultAsync(ev => ev.Id == id);
         if (e == null)
@@ -273,5 +278,22 @@ public class EventsController : ControllerBase
             return Ok("Registered succesfully");
         }
         return BadRequest("Already Registered");
+    }
+    [HttpPost]
+    [Route("/CancelRegister/{eventId}")]
+    [Authorize]
+    public async Task<IActionResult> CancelParticipation([FromRoute] int eventId)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdStr, out var userId))
+            return Unauthorized(new { message = "Invalid token" });
+        var registration = await _db.Registrations.FirstOrDefaultAsync(r => r.EventId == eventId && r.UserId == userId);
+        if(registration == null)
+        {
+            return BadRequest("You are not registered on this event");
+        }
+        _db.Registrations.Remove(registration);
+        await _db.SaveChangesAsync();
+        return Ok("You canceled registration");
     }
 }
