@@ -7,5 +7,6 @@
         public string Email { get; set; } = null!;
         public string Department { get; set; } = null!;
         public string Status { get; set; } = null!;
+        public DateTime RegisteredAt { get; set; }
     }
 }

@@ -41,7 +41,7 @@ public class EventDto
     public bool OneHourReminder { get; set; }
     public bool WaitlistUpdates { get; set; }
     public bool EventUpdates { get; set; }
-
+    public bool Registered { get; set; }
     public int RegisteredCount { get; set; }
 
     public string? ImageUrl { get; set; }

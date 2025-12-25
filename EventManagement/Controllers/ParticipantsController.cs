@@ -29,7 +29,8 @@ namespace EventManagement.Controllers
                 FullName = u.FullName,
                 Email = u.Email,
                 Department = u.Department,
-                Status = u.Registrations.FirstOrDefault(r => r.UserId == u.Id && r.EventId == eventId).Status.Name
+                Status = u.Registrations.FirstOrDefault(r => r.UserId == u.Id && r.EventId == eventId).Status.Name,
+                RegisteredAt = u.Registrations.FirstOrDefault(r => r.UserId == u.Id && r.EventId == eventId).RegisteredAt
             });
             return Ok(participants);
         }

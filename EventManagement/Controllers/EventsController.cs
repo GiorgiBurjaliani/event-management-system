@@ -120,11 +120,18 @@ public class EventsController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> GetById(int id)
     {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!int.TryParse(userIdStr, out var userId))
+            return Unauthorized(new { message = "Invalid token" });
+
+
         var ev = await _db.Events.Include(e => e.Registrations).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).FirstOrDefaultAsync(e => e.Id == id && e.IsActive);
-        if (ev is null) return NotFound();
-        return Ok(ev.ToEventDto());
+        if (ev is null) { return NotFound(); }
+        var dto = ev.ToEventDto(userId);
+        return Ok(dto);
     }
 
     [HttpGet]
@@ -187,7 +194,7 @@ public class EventsController : ControllerBase
         var pageSize = eventQueryObject.PageSize < 1 ? 20 : eventQueryObject.PageSize;
 
         var result = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
-        var eventDtos = result.Select(e => e.ToEventDto());
+        var eventDtos = result.Select(e => e.ToEventDto(userId));
         return Ok(eventDtos);
     }
 
@@ -196,6 +203,16 @@ public class EventsController : ControllerBase
     [Route("{id}")]
     public async Task<IActionResult> DeleteById([FromRoute] int id)
     {
+        var r =  _db.Registrations.Where(r => r.EventId  == id).ToList();
+        _db.Registrations.RemoveRange(r);
+
+        var t = _db.EventTags.Where(t => t.EventId == id).ToList();
+        foreach(var et in t)
+        {
+            _db.Remove(et);
+        }
+
+
         var e = await _db.Events.FirstOrDefaultAsync(ev => ev.Id == id);
         if (e == null)
         {
@@ -218,7 +235,7 @@ public class EventsController : ControllerBase
 
         var query = _db.Events.Include(e => e.Registrations).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
         var registeredEvents = query.Where(e => e.Registrations.Select(r => r.UserId).Any(i => i == userId)).ToList();
-        var registeredEventsDtos = registeredEvents.Select(e => e.ToEventDto());
+        var registeredEventsDtos = registeredEvents.Select(e => e.ToEventDto(userId));
         return Ok(registeredEventsDtos);
     }
 
