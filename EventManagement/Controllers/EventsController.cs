@@ -128,7 +128,7 @@ public class EventsController : ControllerBase
             return Unauthorized(new { message = "Invalid token" });
 
 
-        var ev = await _db.Events.Include(e => e.Registrations).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).FirstOrDefaultAsync(e => e.Id == id && e.IsActive);
+        var ev = await _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).FirstOrDefaultAsync(e => e.Id == id && e.IsActive);
         if (ev is null) { return NotFound(); }
         var dto = ev.ToEventDto(userId);
         return Ok(dto);
@@ -151,7 +151,7 @@ public class EventsController : ControllerBase
         if (!int.TryParse(userIdStr, out var userId))
             return Unauthorized(new { message = "Invalid token" });
 
-        var query = _db.Events.Include(e => e.Registrations).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
+        var query = _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
 
         if (eventQueryObject.EventTypeId?.Any() == true)
             query = query.Where(e => eventQueryObject.EventTypeId.Contains(e.EventTypeId));
@@ -233,7 +233,7 @@ public class EventsController : ControllerBase
         if (!int.TryParse(userIdStr, out var userId))
             return Unauthorized(new { message = "Invalid token" });
 
-        var query = _db.Events.Include(e => e.Registrations).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
+        var query = _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
         var registeredEvents = query.Where(e => e.Registrations.Select(r => r.UserId).Any(i => i == userId)).ToList();
         var registeredEventsDtos = registeredEvents.Select(e => e.ToEventDto(userId));
         return Ok(registeredEventsDtos);
@@ -252,6 +252,11 @@ public class EventsController : ControllerBase
 
         var query = _db.Events.Include(e => e.Registrations).ThenInclude(r => r.Status).Include(e => e.Registrations).ThenInclude(r => r.User).Include(e => e.Speakers).Include(e => e.EventType).Include(e => e.EventTags).ThenInclude(et => et.Tag).AsQueryable();
         var e = await query.FirstOrDefaultAsync(e => e.Id == eventId);
+
+        if(e.Capacity <= e.Registrations.Count(r => r.Status.Name == "Confirmed"))
+        {
+            return BadRequest("All seats are taken");
+        }
         if (!e.Registrations.Any(r => r.UserId == userId))
         {
             _db.Registrations.Add(new Registration

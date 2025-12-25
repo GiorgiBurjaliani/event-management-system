@@ -43,7 +43,7 @@ namespace EventManagement.Mappers
                 OneHourReminder = e.OneHourReminder,
                 WaitlistUpdates = e.WaitlistUpdates,
                 EventUpdates = e.EventUpdates,
-                RegisteredCount = e.Registrations.Count,
+                RegisteredCount = e.Registrations.Count(r => r.Status.Name == "Confirmed"),
                 Registered = e.Registrations.Any(r => r.EventId == e.Id && r.UserId == userId),
                 ImageUrl = e.ImageUrl,
                 IsActive = e.IsActive,
