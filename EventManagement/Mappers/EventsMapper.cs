@@ -6,7 +6,7 @@ namespace EventManagement.Mappers
 {
     public static class EventsMapper
     {
-        public static EventDto ToEventDto(this Event e)
+        public static EventDto ToEventDto(this Event e, int userId)
         {
             return new EventDto
             {
@@ -43,9 +43,8 @@ namespace EventManagement.Mappers
                 OneHourReminder = e.OneHourReminder,
                 WaitlistUpdates = e.WaitlistUpdates,
                 EventUpdates = e.EventUpdates,
-
                 RegisteredCount = e.Registrations.Count,
-
+                Registered = e.Registrations.Any(r => r.EventId == e.Id && r.UserId == userId),
                 ImageUrl = e.ImageUrl,
                 IsActive = e.IsActive,
 
